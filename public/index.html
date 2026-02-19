@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SD-WAN Lecture Processing Pipeline</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <div class="logo">
+                    <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                        <path d="M2 17l10 5 10-5"/>
+                        <path d="M2 12l10 5 10-5"/>
+                    </svg>
+                    <h1>SD-WAN Lecture Pipeline</h1>
+                </div>
+                <div class="api-key-section">
+                    <div class="api-key-input">
+                        <input type="password" id="apiKey" placeholder="Enter your OpenRouter API key">
+                        <button class="toggle-visibility" onclick="toggleApiKeyVisibility()">
+                            <svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <button class="btn btn-primary" onclick="saveApiKey()">Save Key</button>
+                    <span id="apiKeyStatus" class="status-badge"></span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Transcript Input Section -->
+            <section class="transcript-section">
+                <h2>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                        <line x1="16" y1="13" x2="8" y2="13"/>
+                        <line x1="16" y1="17" x2="8" y2="17"/>
+                        <polyline points="10 9 9 9 8 9"/>
+                    </svg>
+                    Transcript Input
+                </h2>
+                
+                <div class="transcript-tabs">
+                    <button class="tab-btn active" onclick="switchTab('upload')">Upload File</button>
+                    <button class="tab-btn" onclick="switchTab('paste')">Paste Text</button>
+                </div>
+                
+                <div id="uploadTab" class="tab-content active">
+                    <div class="file-upload-area" id="dropZone">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                            <polyline points="17 8 12 3 7 8"/>
+                            <line x1="12" y1="3" x2="12" y2="15"/>
+                        </svg>
+                        <p>Drag & drop your transcript file here</p>
+                        <span>or</span>
+                        <input type="file" id="fileInput" accept=".txt,.md" hidden>
+                        <button class="btn btn-secondary" onclick="document.getElementById('fileInput').click()">
+                            Browse Files
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="pasteTab" class="tab-content">
+                    <textarea id="transcriptText" placeholder="Paste your lecture transcript here..."></textarea>
+                    <button class="btn btn-primary" onclick="submitTranscriptText()">Submit Transcript</button>
+                </div>
+                
+                <div id="transcriptStatus" class="transcript-status"></div>
+            </section>
+
+            <!-- Pipeline Section -->
+            <section class="pipeline-section">
+                <div class="pipeline-header">
+                    <h2>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <polyline points="12 6 12 12 16 14"/>
+                        </svg>
+                        Processing Pipeline
+                    </h2>
+                    <div class="pipeline-controls">
+                        <button class="btn btn-primary" onclick="runSequential()" id="sequentialBtn">
+                            Run Sequential (Steps 1-2)
+                        </button>
+                        <button class="btn btn-success" onclick="runParallel()" id="parallelBtn" disabled>
+                            Run Parallel (Steps 3-6)
+                        </button>
+                        <button class="btn btn-outline" onclick="resetPipeline()">
+                            Reset All
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Sequential Phase -->
+                <div class="pipeline-phase">
+                    <div class="phase-label">
+                        <span class="phase-badge sequential">Sequential Phase</span>
+                        <span class="phase-desc">Step 2 depends on Step 1</span>
+                    </div>
+                    
+                    <div class="agents-row">
+                        <!-- Agent 1 -->
+                        <div class="agent-card" id="agent1Card">
+                            <div class="agent-header">
+                                <span class="agent-number">1</span>
+                                <h3>Teaching Beats</h3>
+                            </div>
+                            <p class="agent-desc">Analyzes transcript to produce structured beat sheet</p>
+                            <div class="agent-status" id="agent1Status">
+                                <span class="status-dot pending"></span>
+                                <span class="status-text">Pending</span>
+                            </div>
+                            <div class="agent-actions">
+                                <button class="btn btn-sm btn-primary" onclick="runAgent(1)" id="runBtn1">Run</button>
+                                <button class="btn btn-sm btn-secondary" onclick="viewOutput(1)" id="viewBtn1" disabled>View</button>
+                            </div>
+                        </div>
+
+                        <!-- Arrow -->
+                        <div class="agent-arrow">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="5" y1="12" x2="19" y2="12"/>
+                                <polyline points="12 5 19 12 12 19"/>
+                            </svg>
+                        </div>
+
+                        <!-- Agent 2 -->
+                        <div class="agent-card" id="agent2Card">
+                            <div class="agent-header">
+                                <span class="agent-number">2</span>
+                                <h3>Post-Lecture Notes</h3>
+                            </div>
+                            <p class="agent-desc">Creates comprehensive study guide from beats</p>
+                            <div class="agent-status" id="agent2Status">
+                                <span class="status-dot pending"></span>
+                                <span class="status-text">Waiting for Step 1</span>
+                            </div>
+                            <div class="agent-actions">
+                                <button class="btn btn-sm btn-primary" onclick="runAgent(2)" id="runBtn2" disabled>Run</button>
+                                <button class="btn btn-sm btn-secondary" onclick="viewOutput(2)" id="viewBtn2" disabled>View</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Parallel Phase -->
+                <div class="pipeline-phase">
+                    <div class="phase-label">
+                        <span class="phase-badge parallel">Parallel Phase</span>
+                        <span class="phase-desc">Steps 3-6 run simultaneously after Step 2</span>
+                    </div>
+                    
+                    <div class="agents-grid">
+                        <!-- Agent 3 -->
+                        <div class="agent-card" id="agent3Card">
+                            <div class="agent-header">
+                                <span class="agent-number">3</span>
+                                <h3>HTML Converter</h3>
+                            </div>
+                            <p class="agent-desc">Converts study guide to semantic HTML</p>
+                            <div class="agent-status" id="agent3Status">
+                                <span class="status-dot pending"></span>
+                                <span class="status-text">Waiting for Step 2</span>
+                            </div>
+                            <div class="agent-actions">
+                                <button class="btn btn-sm btn-primary" onclick="runAgent(3)" id="runBtn3" disabled>Run</button>
+                                <button class="btn btn-sm btn-secondary" onclick="viewOutput(3)" id="viewBtn3" disabled>View</button>
+                            </div>
+                        </div>
+
+                        <!-- Agent 4 -->
+                        <div class="agent-card" id="agent4Card">
+                            <div class="agent-header">
+                                <span class="agent-number">4</span>
+                                <h3>Slide Outline</h3>
+                            </div>
+                            <p class="agent-desc">Creates presentation slide outline</p>
+                            <div class="agent-status" id="agent4Status">
+                                <span class="status-dot pending"></span>
+                                <span class="status-text">Waiting for Step 2</span>
+                            </div>
+                            <div class="agent-actions">
+                                <button class="btn btn-sm btn-primary" onclick="runAgent(4)" id="runBtn4" disabled>Run</button>
+                                <button class="btn btn-sm btn-secondary" onclick="viewOutput(4)" id="viewBtn4" disabled>View</button>
+                            </div>
+                        </div>
+
+                        <!-- Agent 5 -->
+                        <div class="agent-card" id="agent5Card">
+                            <div class="agent-header">
+                                <span class="agent-number">5</span>
+                                <h3>Lab Designer</h3>
+                            </div>
+                            <p class="agent-desc">Identifies and creates lab exercises</p>
+                            <div class="agent-status" id="agent5Status">
+                                <span class="status-dot pending"></span>
+                                <span class="status-text">Waiting for Step 2</span>
+                            </div>
+                            <div class="agent-actions">
+                                <button class="btn btn-sm btn-primary" onclick="runAgent(5)" id="runBtn5" disabled>Run</button>
+                                <button class="btn btn-sm btn-secondary" onclick="viewOutput(5)" id="viewBtn5" disabled>View</button>
+                            </div>
+                        </div>
+
+                        <!-- Agent 6 -->
+                        <div class="agent-card" id="agent6Card">
+                            <div class="agent-header">
+                                <span class="agent-number">6</span>
+                                <h3>Quiz Generator</h3>
+                            </div>
+                            <p class="agent-desc">Creates quiz with questions and answers</p>
+                            <div class="agent-status" id="agent6Status">
+                                <span class="status-dot pending"></span>
+                                <span class="status-text">Waiting for Step 2</span>
+                            </div>
+                            <div class="agent-actions">
+                                <button class="btn btn-sm btn-primary" onclick="runAgent(6)" id="runBtn6" disabled>Run</button>
+                                <button class="btn btn-sm btn-secondary" onclick="viewOutput(6)" id="viewBtn6" disabled>View</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Output Viewer -->
+            <section class="output-section" id="outputSection">
+                <div class="output-header">
+                    <h2>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                            <polyline points="14 2 14 8 20 8"/>
+                        </svg>
+                        Output Viewer
+                    </h2>
+                    <div class="output-actions">
+                        <button class="btn btn-sm btn-outline" onclick="copyOutput()">Copy</button>
+                        <button class="btn btn-sm btn-outline" onclick="downloadOutput()">Download</button>
+                        <button class="btn btn-sm btn-outline" onclick="closeOutput()">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="18" y1="6" x2="6" y2="18"/>
+                                <line x1="6" y1="6" x2="18" y2="18"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="output-tabs" id="outputTabs">
+                    <button class="output-tab active" data-step="1">Step 1: Beats</button>
+                    <button class="output-tab" data-step="2">Step 2: Notes</button>
+                    <button class="output-tab" data-step="3">Step 3: HTML</button>
+                    <button class="output-tab" data-step="4">Step 4: Slides</button>
+                    <button class="output-tab" data-step="5">Step 5: Labs</button>
+                    <button class="output-tab" data-step="6">Step 6: Quiz</button>
+                </div>
+                <div class="output-content">
+                    <pre id="outputContent">Select an output to view...</pre>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>SD-WAN Lecture Processing Pipeline &copy; 2024 | Powered by OpenRouter AI</p>
+        </footer>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-spinner">
+            <div class="spinner"></div>
+            <p id="loadingText">Processing...</p>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+[Session Start]
+
+Instructor: Day 1. Today we will understand why SD-WAN exists and how it changes the router architecture.
+Instructor: In traditional networking, every router has its own control plane and data plane inside the same box.
+Instructor: If you have 200 branch routers and you want to push one policy, you end up logging in again and again.
+Instructor: SD-WAN changes this by centralizing control decisions so you can manage the WAN from a central system.
+
+Instructor: Now let's talk about the four planes in SD-WAN: management, control, orchestration, and data.
+Instructor: Management plane is where you do monitoring and configuration from one dashboard.
+Instructor: Control plane is about routing and policies—who talks to whom and which paths are preferred.
+Instructor: Orchestration plane helps with onboarding and discovery and also helps with NAT traversal.
+Instructor: Data plane is where the actual user traffic flows through tunnels.
+
+Instructor: For components, vManage is used for management. vSmart is used for control functions.
+Instructor: vBond is used for orchestration and is involved during authentication and discovery.
+Instructor: WAN Edge devices sit at the branch and they carry data traffic.
+
+Instructor: Quick break for 2 minutes.
+Instructor: After the break, we'll continue with more details, and later we will do labs.
+
+[Session End]
